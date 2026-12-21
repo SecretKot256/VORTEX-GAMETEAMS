@@ -11,21 +11,11 @@
             background: linear-gradient(135deg, #0b0f1a, #1a0b2e);
             color: #fff;
             min-height: 100vh;
-            display: flex;
-            align-items: center;
-            justify-content: center;
             padding: 20px;
         }
-        .card {
-            background: #141414;
-            border: 1px solid #333;
-            border-radius: 24px;
-            padding: 40px;
-            max-width: 500px;
-            width: 100%;
-            text-align: center;
-        }
+        .container { max-width: 700px; margin: 0 auto; }
         h1 {
+            text-align: center;
             font-size: 32px;
             margin-bottom: 10px;
             background: linear-gradient(90deg, #fff, #a78bfa);
@@ -33,32 +23,126 @@
             -webkit-text-fill-color: transparent;
             background-clip: text;
         }
-        p { color: #888; margin-bottom: 25px; }
-        .btn {
-            display: inline-block;
-            padding: 14px 32px;
-            background: #6C5CE7;
-            color: #fff;
-            text-decoration: none;
-            border-radius: 30px;
-            font-weight: 700;
+        .sub { text-align: center; color: #888; margin-bottom: 30px; }
+        .games {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-bottom: 30px;
+        }
+        .game {
+            background: #141414;
+            border: 1px solid #333;
+            border-radius: 16px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
             transition: 0.2s;
         }
-        .btn:hover { background: #7C6CF7; transform: scale(1.05); }
-        .badge {
-            display: inline-block;
-            margin-top: 20px;
-            font-size: 12px;
-            color: #666;
+        .game:hover { border-color: #6C5CE7; transform: translateY(-3px); }
+        .game.active { background: #6C5CE7; border-color: #6C5CE7; }
+        .game-icon { font-size: 32px; margin-bottom: 8px; }
+        .game-name { font-size: 14px; font-weight: 600; }
+        .form {
+            background: #141414;
+            border: 1px solid #333;
+            border-radius: 20px;
+            padding: 25px;
+        }
+        .form h2 { font-size: 20px; margin-bottom: 20px; }
+        .field { margin-bottom: 15px; }
+        .field label { display: block; font-size: 13px; color: #888; margin-bottom: 6px; }
+        .field input, .field select {
+            width: 100%;
+            padding: 12px;
+            background: #0d0d0d;
+            border: 1px solid #333;
+            border-radius: 10px;
+            color: #fff;
+            font-size: 14px;
+            outline: none;
+        }
+        .field input:focus, .field select:focus { border-color: #6C5CE7; }
+        .btn {
+            width: 100%;
+            padding: 14px;
+            background: #6C5CE7;
+            color: #fff;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .btn:hover { background: #7C6CF7; }
+        @media (max-width: 600px) {
+            .games { grid-template-columns: repeat(2, 1fr); }
         }
     </style>
 </head>
 <body>
-    <div class="card">
+    <div class="container">
         <h1>🎮 VORTEX GAMETEAMS</h1>
-        <p>Найди тиммейтов для любимых игр — быстро и безопасно.</p>
-        <a href="#" class="btn">Скоро запуск 🚀</a>
-        <div class="badge">Скоро: поиск по играм, рангам и микрофону</div>
+        <p class="sub">Найди тиммейтов для любимых игр</p>
+
+        <div class="games">
+            <div class="game active" onclick="selectGame('Rivals', this)">
+                <div class="game-icon">🔫</div>
+                <div class="game-name">Rivals</div>
+            </div>
+            <div class="game" onclick="selectGame('Minecraft', this)">
+                <div class="game-icon">⛏️</div>
+                <div class="game-name">Minecraft</div>
+            </div>
+            <div class="game" onclick="selectGame('Roblox', this)">
+                <div class="game-icon">🎲</div>
+                <div class="game-name">Roblox</div>
+            </div>
+        </div>
+
+        <div class="form">
+            <h2>Анкета</h2>
+            <div class="field">
+                <label>Твой ник</label>
+                <input type="text" id="nick" placeholder="Введи ник...">
+            </div>
+            <div class="field">
+                <label>Ранг / Уровень</label>
+                <input type="text" id="rank" placeholder="Например: 200 уровень">
+            </div>
+            <div class="field">
+                <label>Есть микрофон?</label>
+                <select id="mic">
+                    <option value="yes">Да</option>
+                    <option value="no">Нет</option>
+                </select>
+            </div>
+            <button class="btn" onclick="submitForm()">Найти тиммейтов</button>
+        </div>
     </div>
+
+    <script>
+        let selectedGame = 'Rivals';
+
+        function selectGame(game, el) {
+            selectedGame = game;
+            document.querySelectorAll('.game').forEach(g => g.classList.remove('active'));
+            el.classList.add('active');
+        }
+
+        function submitForm() {
+            const nick = document.getElementById('nick').value.trim();
+            const rank = document.getElementById('rank').value.trim();
+            const mic = document.getElementById('mic').value;
+            
+            if (!nick) {
+                alert('Введи ник!');
+                return;
+            }
+            
+            alert(`Ищем тиммейтов для ${selectedGame}!\nНик: ${nick}\nРанг: ${rank}\nМикрофон: ${mic === 'yes' ? 'Да' : 'Нет'}`);
+        }
+    </script>
 </body>
 </html>
