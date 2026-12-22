@@ -24,45 +24,37 @@
             background-clip: text;
         }
         .sub { text-align: center; color: #888; margin-bottom: 30px; }
-        .games {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 12px;
-            margin-bottom: 30px;
-        }
+        .games { display: flex; gap: 12px; margin-bottom: 20px; flex-wrap: wrap; }
         .game {
+            flex: 1;
+            min-width: 100px;
             background: #141414;
             border: 1px solid #333;
             border-radius: 16px;
-            padding: 20px;
+            padding: 15px;
             text-align: center;
             cursor: pointer;
             transition: 0.2s;
         }
-        .game:hover { border-color: #6C5CE7; transform: translateY(-3px); }
+        .game:hover { border-color: #6C5CE7; }
         .game.active { background: #6C5CE7; border-color: #6C5CE7; }
-        .game-icon { font-size: 32px; margin-bottom: 8px; }
-        .game-name { font-size: 14px; font-weight: 600; }
         .form {
             background: #141414;
             border: 1px solid #333;
             border-radius: 20px;
-            padding: 25px;
+            padding: 20px;
+            margin-bottom: 20px;
         }
-        .form h2 { font-size: 20px; margin-bottom: 20px; }
-        .field { margin-bottom: 15px; }
-        .field label { display: block; font-size: 13px; color: #888; margin-bottom: 6px; }
-        .field input, .field select {
+        .form input, .form select {
             width: 100%;
             padding: 12px;
             background: #0d0d0d;
             border: 1px solid #333;
             border-radius: 10px;
             color: #fff;
+            margin-bottom: 10px;
             font-size: 14px;
-            outline: none;
         }
-        .field input:focus, .field select:focus { border-color: #6C5CE7; }
         .btn {
             width: 100%;
             padding: 14px;
@@ -73,11 +65,28 @@
             font-size: 16px;
             font-weight: 700;
             cursor: pointer;
-            transition: 0.2s;
         }
         .btn:hover { background: #7C6CF7; }
-        @media (max-width: 600px) {
-            .games { grid-template-columns: repeat(2, 1fr); }
+        .players { display: flex; flex-direction: column; gap: 10px; }
+        .player {
+            background: #141414;
+            border: 1px solid #333;
+            border-radius: 16px;
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .player-nick { font-weight: 700; font-size: 16px; }
+        .player-rank { font-size: 13px; color: #888; }
+        .player-btn {
+            padding: 8px 16px;
+            background: #6C5CE7;
+            color: #fff;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 13px;
         }
     </style>
 </head>
@@ -86,63 +95,99 @@
         <h1>🎮 VORTEX GAMETEAMS</h1>
         <p class="sub">Найди тиммейтов для любимых игр</p>
 
-        <div class="games">
-            <div class="game active" onclick="selectGame('Rivals', this)">
-                <div class="game-icon">🔫</div>
-                <div class="game-name">Rivals</div>
-            </div>
-            <div class="game" onclick="selectGame('Minecraft', this)">
-                <div class="game-icon">⛏️</div>
-                <div class="game-name">Minecraft</div>
-            </div>
-            <div class="game" onclick="selectGame('Roblox', this)">
-                <div class="game-icon">🎲</div>
-                <div class="game-name">Roblox</div>
-            </div>
-        </div>
+        <div class="games" id="gamesList"></div>
 
         <div class="form">
-            <h2>Анкета</h2>
-            <div class="field">
-                <label>Твой ник</label>
-                <input type="text" id="nick" placeholder="Введи ник...">
-            </div>
-            <div class="field">
-                <label>Ранг / Уровень</label>
-                <input type="text" id="rank" placeholder="Например: 200 уровень">
-            </div>
-            <div class="field">
-                <label>Есть микрофон?</label>
-                <select id="mic">
-                    <option value="yes">Да</option>
-                    <option value="no">Нет</option>
-                </select>
-            </div>
-            <button class="btn" onclick="submitForm()">Найти тиммейтов</button>
+            <h3 style="margin-bottom: 15px;">Добавить анкету</h3>
+            <input type="text" id="nickInput" placeholder="Твой ник">
+            <input type="text" id="rankInput" placeholder="Ранг/уровень">
+            <select id="gameSelect">
+                <option value="Rivals">Rivals</option>
+                <option value="Minecraft">Minecraft</option>
+                <option value="Roblox">Roblox</option>
+            </select>
+            <button class="btn" onclick="addPlayer()">Добавить</button>
         </div>
+
+        <div class="players" id="playersList"></div>
     </div>
 
     <script>
-        let selectedGame = 'Rivals';
+        const API_URL = 'https://vortex-gameteams-2ea62.containers.snapdeploy.app';
 
-        function selectGame(game, el) {
-            selectedGame = game;
-            document.querySelectorAll('.game').forEach(g => g.classList.remove('active'));
-            el.classList.add('active');
-        }
+let currentGame = 'Rivals';
+const games = ['Rivals', 'Minecraft', 'Roblox'];
 
-        function submitForm() {
-            const nick = document.getElementById('nick').value.trim();
-            const rank = document.getElementById('rank').value.trim();
-            const mic = document.getElementById('mic').value;
-            
-            if (!nick) {
-                alert('Введи ник!');
-                return;
-            }
-            
-            alert(`Ищем тиммейтов для ${selectedGame}!\nНик: ${nick}\nРанг: ${rank}\nМикрофон: ${mic === 'yes' ? 'Да' : 'Нет'}`);
+function renderGames() {
+    const list = document.getElementById('gamesList');
+    list.innerHTML = games.map(g => `
+        <div class="game ${g === currentGame ? 'active' : ''}" onclick="filterGame('${g}')">
+            <div>${g}</div>
+        </div>
+    `).join('');
+}
+
+function filterGame(game) {
+    currentGame = game;
+    renderGames();
+    loadPlayers();
+}
+
+async function loadPlayers() {
+    try {
+        const res = await fetch(`${API_URL}/api/players?game=${encodeURIComponent(currentGame)}`);
+        const data = await res.json();
+        renderPlayers(data.players || []);
+    } catch (e) {
+        console.log('Сервер недоступен');
+        renderPlayers([]);
+    }
+}
+
+function renderPlayers(players) {
+    const list = document.getElementById('playersList');
+    if (!players || players.length === 0) {
+        list.innerHTML = '<p style="text-align: center; color: #666;">Пока никого нет</p>';
+        return;
+    }
+    list.innerHTML = players.map(p => `
+        <div class="player">
+            <div>
+                <div class="player-nick">${p.nick}</div>
+                <div class="player-rank">${p.rank || '—'}</div>
+            </div>
+            <button class="player-btn" onclick="alert('Приглашение отправлено ${p.nick}!')">Пригласить</button>
+        </div>
+    `).join('');
+}
+
+async function addPlayer() {
+    const nick = document.getElementById('nickInput').value.trim();
+    const rank = document.getElementById('rankInput').value.trim();
+    const game = document.getElementById('gameSelect').value;
+    if (!nick) { alert('Введи ник!'); return; }
+    
+    try {
+        const res = await fetch(`${API_URL}/api/players`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ nick, rank, game })
+        });
+        const data = await res.json();
+        if (data.success) {
+            document.getElementById('nickInput').value = '';
+            document.getElementById('rankInput').value = '';
+            loadPlayers();
+        } else {
+            alert(data.message || 'Ошибка');
         }
+    } catch (e) {
+        alert('Сервер недоступен');
+    }
+}
+
+renderGames();
+loadPlayers();
     </script>
 </body>
-</html>
+</html>Л
